@@ -1,0 +1,64 @@
+public class Loan {
+    Member borrower;
+    Borrowable borrowable;
+    LibraryItem item;
+    int borrowDate;
+    int dueDate;
+
+    public Loan(Member borrower, LibraryItem item, int date) throws ItemNotAvailableException, BorrowLimitExceededException {
+        if (!(item instanceof Borrowable)) {
+            throw new ItemNotAvailableException(item.getId() + " cannot be borrowed");
+        }
+
+        if (borrower.getBorrowed() >= borrower.getMaxItem()) {
+            throw new BorrowLimitExceededException(item.getId() + " has reached the limit of " + borrower.getMaxItem());
+        }
+
+        this.borrower = borrower;
+        this.item = item;
+        this.borrowable = (Borrowable) item;
+
+        borrower.addBorrowed();
+        borrowable.borrowItem();
+        
+        borrowDate = date;
+        dueDate = date + borrower.getLoanPeriod();
+    }
+
+    public Member getBorrower() {
+        return borrower;
+    }
+
+    public LibraryItem getItem() {
+        return item;
+    } 
+
+    public int getBorrowDate() {
+        return borrowDate;
+    }
+
+    public int getDueDate() {
+        return dueDate;
+    }
+
+    public int calculateFine(int date) {
+        
+        if (date > dueDate) {
+            if (item instanceof Book b) {
+                return b.getFineRate()*(date - dueDate);
+            }
+
+            else if (item instanceof Magazine m) {
+                return m.getFineRate()*(date - dueDate);
+            }
+        }
+        return 0;
+    }
+
+    public int daysLate(int date) {
+        return Math.max(0, date-dueDate);
+    }
+
+    
+
+}

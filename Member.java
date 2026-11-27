@@ -1,7 +1,22 @@
 abstract class Member {
     int maxItem;
     int loanPeriod;
+    int borrowed;
     String id;
+
+    @Override 
+    public boolean equals(Object other) {
+        if (this == other)  return true;
+
+        if (!(other instanceof Member m)) return false;
+
+        return id.equals(m.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
 
     abstract public int getMaxItem();
 
@@ -9,6 +24,18 @@ abstract class Member {
 
     public String getId() {
         return id;
+    }
+
+    public int getBorrowed() {
+        return borrowed;
+    }
+
+    public void addBorrowed() {
+        borrowed += 1;
+    }
+
+    public void returnBorrowed() {
+        borrowed -= 1;
     }
 }
 
@@ -23,6 +50,7 @@ class Student extends Member {
     public int getLoanPeriod() {
         return 14;
     }
+
 }
 
 class Staff extends Member {

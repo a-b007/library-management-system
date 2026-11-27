@@ -5,6 +5,20 @@ abstract class LibraryItem {
     String id;
     String title;
 
+    @Override 
+    public boolean equals(Object other) {
+        if (this == other)  return true;
+
+        if (!(other instanceof LibraryItem l)) return false;
+
+        return id.equals(l.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
+
     LibraryItem(String id, String title) {
         this.id = id;
         this.title = title;
@@ -22,7 +36,7 @@ abstract class LibraryItem {
 
 interface Borrowable {
     void borrowItem() throws ItemNotAvailableException;
-    void returnItem();
+    void returnItem() throws ItemNotOnLoanException;
     boolean isAvailable();
     void addReservation(Member member) throws ItemNotOnLoanException;
     int getFineRate();
@@ -55,9 +69,11 @@ class Book extends LibraryItem implements Borrowable{
     }
 
     @Override
-    public void returnItem(){
+    public void returnItem() throws ItemNotOnLoanException{
+        if (available) {
+            throw new ItemNotOnLoanException(id + " is not on loan");
+        }
         available = true;
-        borrowDate = null;
     }
 
     @Override 
@@ -106,7 +122,10 @@ class Magazine extends LibraryItem implements Borrowable {
     }
 
     @Override
-    public void returnItem(){
+    public void returnItem() throws ItemNotOnLoanException{
+        if (available) {
+            throw new ItemNotOnLoanException(id + " is not on loan");
+        }
         available = true;
     }
 
