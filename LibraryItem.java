@@ -36,7 +36,7 @@ abstract class LibraryItem {
 
 interface Borrowable {
     void borrowItem() throws ItemNotAvailableException;
-    void returnItem() throws ItemNotOnLoanException;
+    void returnItem();
     boolean isAvailable();
     void addReservation(Member member) throws ItemNotOnLoanException;
     int getFineRate();
@@ -69,10 +69,7 @@ class Book extends LibraryItem implements Borrowable{
     }
 
     @Override
-    public void returnItem() throws ItemNotOnLoanException{
-        if (available) {
-            throw new ItemNotOnLoanException(id + " is not on loan");
-        }
+    public void returnItem(){
         available = true;
     }
 
@@ -122,10 +119,7 @@ class Magazine extends LibraryItem implements Borrowable {
     }
 
     @Override
-    public void returnItem() throws ItemNotOnLoanException{
-        if (available) {
-            throw new ItemNotOnLoanException(id + " is not on loan");
-        }
+    public void returnItem(){
         available = true;
     }
 

@@ -1,9 +1,24 @@
+import java.util.Objects;
+
 public class Loan {
     Member borrower;
     Borrowable borrowable;
     LibraryItem item;
     int borrowDate;
     int dueDate;
+
+    @Override 
+    public boolean equals(Object o) {
+        if (this == o)  return true;
+        if (!(o instanceof Loan l)) return false;
+
+        return (borrower.equals(l.getBorrower()) && item.equals(l.getItem()));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(borrower, item);
+    }
 
     public Loan(Member borrower, LibraryItem item, int date) throws ItemNotAvailableException, BorrowLimitExceededException {
         if (!(item instanceof Borrowable)) {
