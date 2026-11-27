@@ -143,10 +143,10 @@ class Magazine extends LibraryItem implements Borrowable {
 
 }
 
-class ReferenceBook extends LibraryItem {
+class Reference extends LibraryItem {
     String author;
 
-    ReferenceBook(String id, String title, String author) {
+    Reference(String id, String title, String author) {
         super(id, title);
         this.author = author;
     }

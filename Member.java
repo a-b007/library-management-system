@@ -1,8 +1,12 @@
 abstract class Member {
     int maxItem;
     int loanPeriod;
-    int borrowed;
+    int borrowed = 0;
     String id;
+
+    public Member(String id) {
+        this.id = id;
+    }
 
     @Override 
     public boolean equals(Object other) {
@@ -41,6 +45,10 @@ abstract class Member {
 
 class Student extends Member {
 
+    public Student(String id) {
+        super(id);
+    }
+
     @Override 
     public int getMaxItem() {
         return 3;
@@ -54,6 +62,11 @@ class Student extends Member {
 }
 
 class Staff extends Member {
+
+    public Staff(String id) {
+        super(id);
+    }
+
     @Override 
     public int getMaxItem() {
         return 4;
@@ -66,6 +79,11 @@ class Staff extends Member {
 }
 
 class Faculty extends Member {
+
+    public Faculty(String id) {
+        super(id);
+    }
+
     @Override 
     public int getMaxItem() {
         return 5;
