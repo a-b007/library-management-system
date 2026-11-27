@@ -21,10 +21,9 @@ abstract class LibraryItem {
 } 
 
 interface Borrowable {
-    void borrowItem(Integer date) throws ItemNotAvailableException;
+    void borrowItem() throws ItemNotAvailableException;
     void returnItem();
     boolean isAvailable();
-    int getBorrowDate();
     void addReservation(Member member) throws ItemNotOnLoanException;
     int getFineRate();
     
@@ -35,7 +34,7 @@ class Book extends LibraryItem implements Borrowable{
     private boolean available = true;
     private Queue<Member> reservation = new ArrayDeque<>();
     private static final int fineRate = 2;
-    private Integer borrowDate = null;
+
 
     public Book(String id, String title, String author) {
         super(id, title);
@@ -47,12 +46,12 @@ class Book extends LibraryItem implements Borrowable{
     }
 
     @Override 
-    public void borrowItem(Integer date) throws ItemNotAvailableException {
+    public void borrowItem() throws ItemNotAvailableException {
         if (!available) {
             throw new ItemNotAvailableException(id + " is on loan");
         }
         available = false;
-        borrowDate = date;
+
     }
 
     @Override
@@ -79,12 +78,6 @@ class Book extends LibraryItem implements Borrowable{
         return fineRate;
     }
 
-    @Override 
-    public int getBorrowDate() {
-        return borrowDate;
-    }
-
-
 }
 
 class Magazine extends LibraryItem implements Borrowable {
@@ -92,7 +85,7 @@ class Magazine extends LibraryItem implements Borrowable {
     private boolean available = true;
     private Queue<Member> reservation = new ArrayDeque<>();
     private static final int fineRate = 1;
-    private Integer borrowDate = null;
+
 
     public Magazine(String id, String title, String issue) {
         super(id, title);
@@ -104,18 +97,17 @@ class Magazine extends LibraryItem implements Borrowable {
     }
 
     @Override 
-    public void borrowItem(Integer date) throws ItemNotAvailableException {
+    public void borrowItem() throws ItemNotAvailableException {
         if (!available) {
             throw new ItemNotAvailableException(id + " is on loan");
         }
         available = false;
-        borrowDate = date;
+
     }
 
     @Override
     public void returnItem(){
         available = true;
-        borrowDate = null;
     }
 
     @Override 
@@ -135,12 +127,6 @@ class Magazine extends LibraryItem implements Borrowable {
     public int getFineRate() {
         return fineRate;
     }
-
-    @Override 
-    public int getBorrowDate() {
-        return borrowDate;
-    }
-
 
 }
 
