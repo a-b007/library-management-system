@@ -91,7 +91,7 @@ class Magazine extends LibraryItem implements Borrowable {
     private String issue;
     private boolean available = true;
     private Queue<Member> reservation = new ArrayDeque<>();
-    private static final int fineRate = 2;
+    private static final int fineRate = 1;
     private Integer borrowDate = null;
 
     public Magazine(String id, String title, String issue) {
