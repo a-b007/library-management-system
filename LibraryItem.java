@@ -2,7 +2,7 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 
 import Exceptions.ItemNotAvailableException;
-import Exceptions.ItemNotOnLoanException;
+import Exceptions.ReservationNotAllowedException;
 
 abstract class LibraryItem {
     String id;
@@ -46,7 +46,9 @@ interface Borrowable {
 
     boolean isAvailable();
 
-    void addReservation(Member member) throws ItemNotOnLoanException;
+    void addReservation(Member member) throws ReservationNotAllowedException;
+
+    Queue<Member> getReservations();
 
     int getFineRate();
 
@@ -87,11 +89,19 @@ class Book extends LibraryItem implements Borrowable {
     }
 
     @Override
-    public void addReservation(Member member) throws ItemNotOnLoanException {
+    public void addReservation(Member member) throws ReservationNotAllowedException {
         if (available) {
-            throw new ItemNotOnLoanException(id + " is not on loan");
+            throw new ReservationNotAllowedException(id + " is available");
+        }
+        if (reservation.contains(member)) {
+            throw new ReservationNotAllowedException(member.getId() + " already reserved " + id);
         }
         reservation.add(member);
+    }
+
+    @Override
+    public Queue<Member> getReservations() {
+        return reservation;
     }
 
     @Override
@@ -136,11 +146,19 @@ class Magazine extends LibraryItem implements Borrowable {
     }
 
     @Override
-    public void addReservation(Member member) throws ItemNotOnLoanException {
+    public void addReservation(Member member) throws ReservationNotAllowedException {
         if (available) {
-            throw new ItemNotOnLoanException(id + " is not on loan");
+            throw new ReservationNotAllowedException(id + " is available");
+        }
+        if (reservation.contains(member)) {
+            throw new ReservationNotAllowedException(member.getId() + " already reserved " + id);
         }
         reservation.add(member);
+    }
+
+    @Override
+    public Queue<Member> getReservations() {
+        return reservation;
     }
 
     @Override

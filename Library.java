@@ -1,5 +1,6 @@
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -9,6 +10,7 @@ import Exceptions.ItemNotAvailableException;
 import Exceptions.ItemNotFoundException;
 import Exceptions.ItemNotOnLoanException;
 import Exceptions.MemberNotFoundException;
+import Exceptions.ReservationNotAllowedException;
 
 public class Library {
     private static int date = 0;
@@ -30,7 +32,9 @@ public class Library {
         return loan.getDueDate();
     }
 
-    int returnItem(LibraryItem item) throws ItemNotOnLoanException {
+    int returnItem(LibraryItem item)
+            throws ItemNotOnLoanException, ItemNotAvailableException, BorrowLimitExceededException {
+
         String item_id = item.getId();
         if (!loans.containsKey(item_id)) {
             throw new ItemNotOnLoanException(item_id + " is not on loan");
@@ -43,7 +47,28 @@ public class Library {
 
         int fine = l.calculateFine(date);
         loans.remove(item_id);
+
+        Iterator<Member> waiting = li.getReservations().iterator();
+        while (waiting.hasNext()) {
+            Member next = waiting.next();
+            if (next.getBorrowed() < next.getMaxItem()) {
+                waiting.remove();
+                loans.put(item_id, new Loan(next, item, date));
+                break;
+            }
+        }
         return fine;
+    }
+
+    void reserveItem(Member member, LibraryItem item) throws ItemNotAvailableException, ReservationNotAllowedException {
+        if (!(item instanceof Borrowable b)) {
+            throw new ItemNotAvailableException(item.getId() + " cannot be borrowed");
+        }
+        Loan current = loans.get(item.getId());
+        if (current != null && current.getBorrower().equals(member)) {
+            throw new ReservationNotAllowedException(member.getId() + " already has " + item.getId());
+        }
+        b.addReservation(member);
     }
 
     Map<String, LibraryItem> getCatalog() {
@@ -158,7 +183,25 @@ public class Library {
                                 throw new ItemNotFoundException(item_id);
                             }
                             int fine = library.returnItem(catalog.get(item_id));
-                            System.out.println("OK fine " + fine);
+                            Loan next = loans.get(item_id); // non-null only if a waiting member got it
+                            if (next == null) {
+                                System.out.println("OK fine " + fine);
+                            } else {
+                                System.out.println("OK fine " + fine + ", issued to "
+                                        + next.getBorrower().getId() + " due on day " + next.getDueDate());
+                            }
+                        }
+
+                        case "RESERVE" -> {
+                            String member_id = command[1], item_id = command[2];
+                            if (!catalog.containsKey(item_id)) {
+                                throw new ItemNotFoundException("item " + item_id + " not found");
+                            }
+                            if (!members.containsKey(member_id)) {
+                                throw new MemberNotFoundException("member " + member_id + " not found");
+                            }
+                            library.reserveItem(members.get(member_id), catalog.get(item_id));
+                            System.out.println("OK reserved");
                         }
 
                         case "ADVANCE" -> {
