@@ -1,5 +1,8 @@
 import java.util.Objects;
 
+import Exceptions.BorrowLimitExceededException;
+import Exceptions.ItemNotAvailableException;
+
 public class Loan {
     Member borrower;
     Borrowable borrowable;
@@ -26,7 +29,7 @@ public class Loan {
         }
 
         if (borrower.getBorrowed() >= borrower.getMaxItem()) {
-            throw new BorrowLimitExceededException(item.getId() + " has reached the limit of " + borrower.getMaxItem());
+            throw new BorrowLimitExceededException(borrower.getId() + " has reached the limit of " + borrower.getMaxItem());
         }
 
         this.borrower = borrower;

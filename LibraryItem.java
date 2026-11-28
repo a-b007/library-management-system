@@ -1,6 +1,9 @@
 import java.util.ArrayDeque;
 import java.util.Queue;
 
+import Exceptions.ItemNotAvailableException;
+import Exceptions.ItemNotOnLoanException;
+
 abstract class LibraryItem {
     String id;
     String title;

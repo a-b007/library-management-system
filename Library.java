@@ -4,6 +4,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
+import Exceptions.BorrowLimitExceededException;
+import Exceptions.ItemNotAvailableException;
+import Exceptions.ItemNotFoundException;
+import Exceptions.ItemNotOnLoanException;
+import Exceptions.MemberNotFoundException;
+
 public class Library {
     private static int date = 0;
     private static Map<String, LibraryItem> catalog = new HashMap<>();
