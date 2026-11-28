@@ -19,10 +19,16 @@ public class Library {
     private static Map<String, Loan> loans = new HashMap<>();
 
     void addItem(LibraryItem item) {
+        if (catalog.containsKey(item.getId())) {
+            throw new IllegalArgumentException("item " + item.getId() + " already exists");
+        }
         catalog.put(item.getId(), item);
     }
 
     void registerMember(Member member) {
+        if (members.containsKey(member.getId())) {
+            throw new IllegalArgumentException("member " + member.getId() + " already exists");
+        }
         members.put(member.getId(), member);
     }
 
@@ -34,7 +40,6 @@ public class Library {
 
     int returnItem(LibraryItem item)
             throws ItemNotOnLoanException, ItemNotAvailableException, BorrowLimitExceededException {
-
         String item_id = item.getId();
         if (!loans.containsKey(item_id)) {
             throw new ItemNotOnLoanException(item_id + " is not on loan");
@@ -48,6 +53,7 @@ public class Library {
         int fine = l.calculateFine(date);
         loans.remove(item_id);
 
+        // issue to the first waiting member who is below their limit
         Iterator<Member> waiting = li.getReservations().iterator();
         while (waiting.hasNext()) {
             Member next = waiting.next();
@@ -60,7 +66,8 @@ public class Library {
         return fine;
     }
 
-    void reserveItem(Member member, LibraryItem item) throws ItemNotAvailableException, ReservationNotAllowedException {
+    void reserveItem(Member member, LibraryItem item)
+            throws ItemNotAvailableException, ReservationNotAllowedException {
         if (!(item instanceof Borrowable b)) {
             throw new ItemNotAvailableException(item.getId() + " cannot be borrowed");
         }
@@ -68,7 +75,7 @@ public class Library {
         if (current != null && current.getBorrower().equals(member)) {
             throw new ReservationNotAllowedException(member.getId() + " already has " + item.getId());
         }
-        b.addReservation(member);
+        b.addReservation(member); // throws if available or already reserved
     }
 
     Map<String, LibraryItem> getCatalog() {
@@ -124,6 +131,19 @@ public class Library {
         return "ON_LOAN|" + member.getId();
     }
 
+    // Checks the argument count and that no argument is blank.
+    static void validateArgs(String[] command, int expected) {
+        if (command.length - 1 != expected) {
+            throw new IllegalArgumentException(
+                    command[0] + " expects " + expected + " argument" + (expected == 1 ? "" : "s"));
+        }
+        for (int i = 1; i < command.length; i++) {
+            if (command[i].isEmpty()) {
+                throw new IllegalArgumentException(command[0] + " arguments must not be empty");
+            }
+        }
+    }
+
     public static void main(String[] args) {
         Library library = new Library();
 
@@ -133,8 +153,20 @@ public class Library {
                 if (line.isEmpty())
                     continue;
 
-                String[] command = line.split("\\|");
+                String[] command = line.split("\\|", -1); // -1 keeps trailing empty fields
+                for (int i = 0; i < command.length; i++) {
+                    command[i] = command[i].trim();
+                }
                 try {
+                    int expectedArgs = switch (command[0]) {
+                        case "ADD_BOOK", "ADD_MAGAZINE", "ADD_REFERENCE", "ADD_MEMBER" -> 3;
+                        case "BORROW", "RESERVE" -> 2;
+                        case "RETURN", "ADVANCE", "SEARCH", "LOANS" -> 1;
+                        case "OVERDUE", "INVENTORY" -> 0;
+                        default -> throw new IllegalArgumentException("unknown command " + command[0]);
+                    };
+                    validateArgs(command, expectedArgs);
+
                     switch (command[0]) {
                         case "ADD_BOOK" -> {
                             LibraryItem li = new Book(command[1], command[2], command[3]);
@@ -205,7 +237,15 @@ public class Library {
                         }
 
                         case "ADVANCE" -> {
-                            int days = Integer.parseInt(command[1]);
+                            int days;
+                            try {
+                                days = Integer.parseInt(command[1]);
+                            } catch (NumberFormatException e) {
+                                throw new IllegalArgumentException("days must be a whole number");
+                            }
+                            if (days < 0) {
+                                throw new IllegalArgumentException("days must not be negative");
+                            }
                             library.advance(days);
                             System.out.println("OK today is day " + date);
                         }
@@ -222,7 +262,11 @@ public class Library {
                         }
 
                         case "LOANS" -> {
-                            List<Loan> loan_list = library.getMemberLoans(command[1]);
+                            String member_id = command[1];
+                            if (!(members.containsKey(member_id))) {
+                                throw new MemberNotFoundException("member " + member_id + " not found");
+                            }
+                            List<Loan> loan_list = library.getMemberLoans(member_id);
                             if (loan_list.isEmpty()) {
                                 System.out.println("NONE");
                             } else {

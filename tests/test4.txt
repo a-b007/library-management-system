@@ -1,0 +1,3 @@
+ADD_REFERENCE|dm123|Discrete Mathematics|Kenneth Rosen
+ADD_MEMBER|abcd|Me|STUDENT
+BORROW|abcd|dm123

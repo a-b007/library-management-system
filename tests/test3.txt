@@ -1,0 +1,5 @@
+ADD_BOOK|os123|Operating Systems|Arpaci Dusseau
+ADD_MEMBER|abcd|Me|STUDENT
+ADD_MEMBER|efgh|You|FACULTY
+BORROW|abcd|os123
+BORROW|efgh|os123

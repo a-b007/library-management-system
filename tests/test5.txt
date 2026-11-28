@@ -1,0 +1,9 @@
+ADD_MEMBER|abcd|Me|STUDENT
+ADD_BOOK|1|Book1|Someone
+ADD_BOOK|2|Book2|Someone
+ADD_BOOK|3|Book3|Someone
+ADD_BOOK|4|Book4|Someone
+BORROW|abcd|1
+BORROW|abcd|2
+BORROW|abcd|3
+BORROW|abcd|4
