@@ -8,11 +8,13 @@ abstract class Member {
         this.id = id;
     }
 
-    @Override 
+    @Override
     public boolean equals(Object other) {
-        if (this == other)  return true;
+        if (this == other)
+            return true;
 
-        if (!(other instanceof Member m)) return false;
+        if (!(other instanceof Member m))
+            return false;
 
         return id.equals(m.getId());
     }
@@ -49,12 +51,12 @@ class Student extends Member {
         super(id);
     }
 
-    @Override 
+    @Override
     public int getMaxItem() {
         return 3;
     }
 
-    @Override 
+    @Override
     public int getLoanPeriod() {
         return 14;
     }
@@ -67,12 +69,12 @@ class Staff extends Member {
         super(id);
     }
 
-    @Override 
+    @Override
     public int getMaxItem() {
         return 4;
     }
 
-    @Override 
+    @Override
     public int getLoanPeriod() {
         return 21;
     }
@@ -84,12 +86,12 @@ class Faculty extends Member {
         super(id);
     }
 
-    @Override 
+    @Override
     public int getMaxItem() {
         return 5;
     }
 
-    @Override 
+    @Override
     public int getLoanPeriod() {
         return 30;
     }

@@ -8,11 +8,13 @@ abstract class LibraryItem {
     String id;
     String title;
 
-    @Override 
+    @Override
     public boolean equals(Object other) {
-        if (this == other)  return true;
+        if (this == other)
+            return true;
 
-        if (!(other instanceof LibraryItem l)) return false;
+        if (!(other instanceof LibraryItem l))
+            return false;
 
         return id.equals(l.getId());
     }
@@ -34,24 +36,27 @@ abstract class LibraryItem {
     String getTitle() {
         return title;
     }
-    
-} 
+
+}
 
 interface Borrowable {
     void borrowItem() throws ItemNotAvailableException;
+
     void returnItem();
+
     boolean isAvailable();
+
     void addReservation(Member member) throws ItemNotOnLoanException;
+
     int getFineRate();
-    
+
 }
 
-class Book extends LibraryItem implements Borrowable{
+class Book extends LibraryItem implements Borrowable {
     private String author;
     private boolean available = true;
     private Queue<Member> reservation = new ArrayDeque<>();
     private static final int fineRate = 2;
-
 
     public Book(String id, String title, String author) {
         super(id, title);
@@ -62,7 +67,7 @@ class Book extends LibraryItem implements Borrowable{
         return author;
     }
 
-    @Override 
+    @Override
     public void borrowItem() throws ItemNotAvailableException {
         if (!available) {
             throw new ItemNotAvailableException(id + " is on loan");
@@ -72,24 +77,24 @@ class Book extends LibraryItem implements Borrowable{
     }
 
     @Override
-    public void returnItem(){
+    public void returnItem() {
         available = true;
     }
 
-    @Override 
+    @Override
     public boolean isAvailable() {
         return available;
     }
 
-    @Override 
-    public void addReservation(Member member) throws ItemNotOnLoanException{
+    @Override
+    public void addReservation(Member member) throws ItemNotOnLoanException {
         if (available) {
             throw new ItemNotOnLoanException(id + " is not on loan");
         }
         reservation.add(member);
     }
 
-    @Override 
+    @Override
     public int getFineRate() {
         return fineRate;
     }
@@ -102,7 +107,6 @@ class Magazine extends LibraryItem implements Borrowable {
     private Queue<Member> reservation = new ArrayDeque<>();
     private static final int fineRate = 1;
 
-
     public Magazine(String id, String title, String issue) {
         super(id, title);
         this.issue = issue;
@@ -112,7 +116,7 @@ class Magazine extends LibraryItem implements Borrowable {
         return issue;
     }
 
-    @Override 
+    @Override
     public void borrowItem() throws ItemNotAvailableException {
         if (!available) {
             throw new ItemNotAvailableException(id + " is on loan");
@@ -122,24 +126,24 @@ class Magazine extends LibraryItem implements Borrowable {
     }
 
     @Override
-    public void returnItem(){
+    public void returnItem() {
         available = true;
     }
 
-    @Override 
+    @Override
     public boolean isAvailable() {
         return available;
     }
 
-    @Override 
-    public void addReservation(Member member) throws ItemNotOnLoanException{
+    @Override
+    public void addReservation(Member member) throws ItemNotOnLoanException {
         if (available) {
             throw new ItemNotOnLoanException(id + " is not on loan");
         }
         reservation.add(member);
     }
 
-    @Override 
+    @Override
     public int getFineRate() {
         return fineRate;
     }
@@ -154,4 +158,3 @@ class Reference extends LibraryItem {
         this.author = author;
     }
 }
-

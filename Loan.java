@@ -10,10 +10,12 @@ public class Loan {
     int borrowDate;
     int dueDate;
 
-    @Override 
+    @Override
     public boolean equals(Object o) {
-        if (this == o)  return true;
-        if (!(o instanceof Loan l)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof Loan l))
+            return false;
 
         return (borrower.equals(l.getBorrower()) && item.equals(l.getItem()));
     }
@@ -23,13 +25,15 @@ public class Loan {
         return Objects.hash(borrower, item);
     }
 
-    public Loan(Member borrower, LibraryItem item, int date) throws ItemNotAvailableException, BorrowLimitExceededException {
+    public Loan(Member borrower, LibraryItem item, int date)
+            throws ItemNotAvailableException, BorrowLimitExceededException {
         if (!(item instanceof Borrowable)) {
             throw new ItemNotAvailableException(item.getId() + " cannot be borrowed");
         }
 
         if (borrower.getBorrowed() >= borrower.getMaxItem()) {
-            throw new BorrowLimitExceededException(borrower.getId() + " has reached the limit of " + borrower.getMaxItem());
+            throw new BorrowLimitExceededException(
+                    borrower.getId() + " has reached the limit of " + borrower.getMaxItem());
         }
 
         this.borrower = borrower;
@@ -38,7 +42,7 @@ public class Loan {
 
         borrower.addBorrowed();
         borrowable.borrowItem();
-        
+
         borrowDate = date;
         dueDate = date + borrower.getLoanPeriod();
     }
@@ -49,7 +53,7 @@ public class Loan {
 
     public LibraryItem getItem() {
         return item;
-    } 
+    }
 
     public int getBorrowDate() {
         return borrowDate;
@@ -60,23 +64,21 @@ public class Loan {
     }
 
     public int calculateFine(int date) {
-        
+
         if (date > dueDate) {
             if (item instanceof Book b) {
-                return b.getFineRate()*(date - dueDate);
+                return b.getFineRate() * (date - dueDate);
             }
 
             else if (item instanceof Magazine m) {
-                return m.getFineRate()*(date - dueDate);
+                return m.getFineRate() * (date - dueDate);
             }
         }
         return 0;
     }
 
     public int daysLate(int date) {
-        return Math.max(0, date-dueDate);
+        return Math.max(0, date - dueDate);
     }
-
-    
 
 }
