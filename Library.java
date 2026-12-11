@@ -10,6 +10,7 @@ import Exceptions.ItemNotAvailableException;
 import Exceptions.ItemNotFoundException;
 import Exceptions.ItemNotOnLoanException;
 import Exceptions.MemberNotFoundException;
+import Exceptions.NegativeDaysException;
 import Exceptions.ReservationNotAllowedException;
 
 public class Library {
@@ -113,7 +114,8 @@ public class Library {
                 .toList();
     }
 
-    void advance(int days) {
+    void advance(int days) throws NegativeDaysException {
+        if (days < 0) throw new NegativeDaysException("Cannot advance by negative days");
         date += days;
     }
 
@@ -212,7 +214,7 @@ public class Library {
                         case "RETURN" -> {
                             String item_id = command[1];
                             if (!catalog.containsKey(item_id)) {
-                                throw new ItemNotFoundException(item_id);
+                                throw new ItemNotFoundException("item " + item_id + " not found");
                             }
                             int fine = library.returnItem(catalog.get(item_id));
                             Loan next = loans.get(item_id); // non-null only if a waiting member got it

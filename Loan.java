@@ -27,7 +27,7 @@ public class Loan {
 
     public Loan(Member borrower, LibraryItem item, int date)
             throws ItemNotAvailableException, BorrowLimitExceededException {
-        if (!(item instanceof Borrowable)) {
+        if (!(item instanceof Borrowable b)) {
             throw new ItemNotAvailableException(item.getId() + " cannot be borrowed");
         }
 
@@ -36,13 +36,12 @@ public class Loan {
                     borrower.getId() + " has reached the limit of " + borrower.getMaxItem());
         }
 
+        b.borrowItem();
+        borrower.addBorrowed();
+
         this.borrower = borrower;
         this.item = item;
-        this.borrowable = (Borrowable) item;
-
-        borrower.addBorrowed();
-        borrowable.borrowItem();
-
+        this.borrowable = b;
         borrowDate = date;
         dueDate = date + borrower.getLoanPeriod();
     }
